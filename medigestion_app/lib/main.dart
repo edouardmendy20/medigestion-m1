@@ -7,11 +7,10 @@ import 'screens/auth/register_screen.dart';
 import 'screens/patient/patient_home.dart';
 import 'screens/medecin/medecin_home.dart';
 import 'screens/secretaire/planning_screen.dart';
-import 'screens/admin/dashboard_screen.dart'; // Import Admin en place
+import 'screens/admin/dashboard_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Ajout du await requis pour l'initialisation asynchrone des locales
   await initializeDateFormatting('fr', null);
   runApp(const MediGestionApp());
 }
@@ -48,14 +47,13 @@ class MediGestionApp extends StatelessWidget {
           '/patient-home': (context) => const PatientHome(),
           '/medecin-home': (context) => const MedecinHome(),
           '/secretaire-home': (context) => const PlanningScreen(),
-          '/admin-home': (context) => const DashboardScreen(), // Nouvelle route Admin ajoutée
+          '/admin-home': (context) => const DashboardScreen(),
         },
       ),
     );
   }
 }
 
-// SplashScreen : vérifie l'authentification et redirige
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -64,21 +62,21 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  bool _ready = false;
+
   @override
   void initState() {
     super.initState();
-    _checkAuth();
+    _init();
   }
 
-  Future<void> _checkAuth() async {
-    await Future.delayed(const Duration(seconds: 1));
-
-    if (!mounted) return;
-
+  Future<void> _init() async {
     final auth = context.read<AuthProvider>();
     await auth.init();
 
     if (!mounted) return;
+
+    setState(() => _ready = true);
 
     if (auth.isLoggedIn) {
       _redirectByRole(auth.role!);
@@ -87,7 +85,6 @@ class _SplashScreenState extends State<SplashScreen> {
     }
   }
 
-  // Redirection modifiée pour séparer Admin et Secretaire
   void _redirectByRole(String role) {
     switch (role) {
       case 'Admin':

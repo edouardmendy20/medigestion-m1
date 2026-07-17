@@ -106,4 +106,15 @@ class MedecinController extends Controller
         $medecin->user->update(['statut' => false]);
         return response()->json(['message' => 'Médecin désactivé.']);
     }
+
+    public function toggleStatut(Medecin $medecin)
+    {
+        $nouveauStatut = !$medecin->user->statut;
+        $medecin->user->update(['statut' => $nouveauStatut]);
+
+        return response()->json([
+            'message' => $nouveauStatut ? 'Compte activé.' : 'Compte désactivé.',
+            'medecin' => $medecin->load(['user', 'specialites']),
+        ]);
+    }
 }

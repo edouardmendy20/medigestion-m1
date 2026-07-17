@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/medecin_service.dart';
+import 'fiche_medecin_screen.dart';
 import 'reservation_screen.dart';
 
 class RechercheMedecinScreen extends StatefulWidget {
@@ -58,7 +59,6 @@ class _RechercheMedecinScreenState extends State<RechercheMedecinScreen> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Barre de recherche
         Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -102,7 +102,6 @@ class _RechercheMedecinScreenState extends State<RechercheMedecinScreen> {
             ],
           ),
         ),
-        // Liste des médecins
         Expanded(
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
@@ -157,7 +156,23 @@ class _RechercheMedecinScreenState extends State<RechercheMedecinScreen> {
                       ),
                     ],
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.info_outline),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => FicheMedecinScreen(medecin: medecin),
+                            ),
+                          );
+                        },
+                      ),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
                   onTap: () {
                     Navigator.push(
                       context,

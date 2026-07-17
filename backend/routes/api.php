@@ -6,7 +6,7 @@ use App\Http\Controllers\Api\MedecinController;
 use App\Http\Controllers\Api\DisponibiliteController;
 use App\Http\Controllers\Api\CreneauController;
 use App\Http\Controllers\Api\RendezVousController;
-use App\Http\Controllers\Api\DashboardController; // Ajouté ici
+use App\Http\Controllers\Api\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -49,11 +49,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Admin
     Route::middleware('role:Admin')->prefix('admin')->group(function () {
-        // Remplacé par le contrôleur de tableau de bord
         Route::get('/dashboard', [DashboardController::class, 'index']);
         
         Route::apiResource('specialites', SpecialiteController::class)->except(['index', 'show']);
         Route::apiResource('medecins', MedecinController::class)->except(['index', 'show']);
+        
+        // Nouvelle route pour activer/désactiver le statut d'un médecin
+        Route::patch('/medecins/{medecin}/toggle-statut', [MedecinController::class, 'toggleStatut']);
     });
 
     // Admin, Secrétaire, Médecin

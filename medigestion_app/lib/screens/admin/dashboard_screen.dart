@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../../providers/auth_provider.dart';
 import '../../config/api_config.dart';
+import '../../services/medecin_service.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -15,6 +16,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   Map<String, dynamic>? _stats;
+  List<dynamic> _medecins = [];
   bool _isLoading = true;
   String? _error;
 
@@ -22,6 +24,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _loadStats();
+    _loadMedecins();
   }
 
   Future<void> _loadStats() async {
@@ -39,19 +42,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (response.statusCode == 200) {
         setState(() {
           _stats = jsonDecode(response.body);
-          _isLoading = false;
         });
       } else {
         setState(() {
           _error = 'Erreur ${response.statusCode}';
-          _isLoading = false;
         });
       }
     } catch (e) {
       setState(() {
         _error = e.toString();
-        _isLoading = false;
       });
+    }
+  }
+
+  Future<void> _loadMedecins() async {
+    final auth = context.read<AuthProvider>();
+    final service = MedecinService(auth.token!);
+    final medecins = await service.getMedecins();
+    setState(() {
+      _medecins = medecins;
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _toggleStatut(Map<String, dynamic> medecin) async {
+    final auth = context.read<AuthProvider>();
+    final service = MedecinService(auth.token!);
+    final success = await service.toggleStatut(medecin['id']);
+
+    if (success) {
+      setState(() {
+        medecin['user']['statut'] = !(medecin['user']['statut'] == true || medecin['user']['statut'] == 1);
+      });
+
+      if (!mounted) return;
+
+      final isActive = medecin['user']['statut'] == true || medecin['user']['statut'] == 1;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isActive ? 'Compte activé' : 'Compte désactivé'),
+          backgroundColor: isActive ? Colors.green : Colors.orange,
+        ),
+      );
     }
   }
 
@@ -65,7 +97,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: _loadStats,
+            onPressed: () {
+              _loadStats();
+              _loadMedecins();
+            },
           ),
           IconButton(
             icon: const Icon(Icons.logout),
@@ -82,7 +117,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           : _stats == null
           ? Center(child: Text('Erreur: ${_error ?? "Inconnue"}', style: const TextStyle(color: Colors.red)))
           : RefreshIndicator(
-        onRefresh: _loadStats,
+        onRefresh: () async {
+          await _loadStats();
+          await _loadMedecins();
+        },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
@@ -133,16 +171,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Top médecins
-              Text('Top 5 médecins', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              // Liste des médecins avec switch
+              Text('Médecins', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
-              ...(_stats!['top_medecins'] as List<dynamic>? ?? []).map<Widget>((m) => Card(
-                child: ListTile(
-                  leading: CircleAvatar(child: Text('${m['total_rdv']}')),
-                  title: Text('Dr ${m['nom']}'),
-                  trailing: Text('${m['total_rdv']} RDV', style: const TextStyle(fontWeight: FontWeight.bold)),
-                ),
-              )),
+              ..._medecins.map<Widget>((medecin) {
+                final user = medecin['user'];
+                final isActive = user?['statut'] == true || user?['statut'] == 1;
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: isActive ? Colors.green : Colors.grey,
+                      child: Text(
+                        '${user?['prenom']?[0] ?? ''}${user?['nom']?[0] ?? ''}',
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ),
+                    title: Text('Dr ${user?['prenom'] ?? ''} ${user?['nom'] ?? ''}'),
+                    subtitle: Text(user?['email'] ?? ''),
+                    trailing: Switch(
+                      value: isActive,
+                      onChanged: (value) => _toggleStatut(medecin),
+                    ),
+                  ),
+                );
+              }),
             ],
           ),
         ),

@@ -45,4 +45,17 @@ class MedecinService {
     }
     return [];
   }
+
+  // Activer/désactiver un médecin
+  Future<bool> toggleStatut(int medecinId) async {
+    final response = await http.patch(
+      Uri.parse('${ApiConfig.medecins}/$medecinId/toggle-statut'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      },
+    );
+
+    return response.statusCode == 200;
+  }
 }

@@ -20,7 +20,6 @@ class AuthProvider extends ChangeNotifier {
   bool get isSecretaire => role == 'Secretaire';
   bool get isPatient => role == 'Patient';
 
-  // Initialisation : charger le token au démarrage
   Future<void> init() async {
     await _authService.loadToken();
     _token = _authService.token;
@@ -30,7 +29,6 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Charger le profil
   Future<void> _loadProfile() async {
     final result = await _authService.getProfile();
     if (result['success']) {
@@ -40,7 +38,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // Connexion
   Future<bool> login(String email, String password) async {
     _isLoading = true;
     _error = null;
@@ -62,7 +59,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // Inscription
   Future<bool> register({
     required String nom,
     required String prenom,
@@ -96,7 +92,6 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // Déconnexion
   Future<void> logout() async {
     await _authService.logout();
     _user = null;
@@ -105,7 +100,6 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Effacer l'erreur
   void clearError() {
     _error = null;
     notifyListeners();
