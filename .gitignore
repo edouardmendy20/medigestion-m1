@@ -1,0 +1,7 @@
+node_modules/
+.env
+vendor/
+.dart_tool/
+build/
+*.log
+.idea/
