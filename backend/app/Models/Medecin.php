@@ -23,7 +23,7 @@ class Medecin extends Model
 
     public function specialites()
     {
-        return $this->belongsToMany(Specialite::class, 'medecin_specialite', 'medecin_id', 'specialite_id');
+        return $this->belongsToMany(Specialite::class, 'medecin_specialites', 'medecin_id', 'specialite_id');
     }
 
     public function disponibilites()

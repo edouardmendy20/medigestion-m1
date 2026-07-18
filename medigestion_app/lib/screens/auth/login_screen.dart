@@ -48,6 +48,8 @@ class _LoginScreenState extends State<LoginScreen> {
   void _redirectByRole(String role) {
     switch (role) {
       case 'Admin':
+        Navigator.pushReplacementNamed(context, '/admin-home');
+        break;
       case 'Secretaire':
         Navigator.pushReplacementNamed(context, '/secretaire-home');
         break;
